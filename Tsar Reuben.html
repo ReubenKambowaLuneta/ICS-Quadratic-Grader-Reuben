@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quadratic Solver & Grade Converter | Reuben Kambowa Luneta</title>
+
+  <style>
+    /* ================================
+       Global Styles
+    ================================== */
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2em;
+    }
+
+    h1 {
+      color: #fff;
+      text-shadow: 1px 1px 5px rgba(0, 0, 0, 0.3);
+      margin-bottom: 0.3em;
+    }
+
+    .student-info {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.8em 1.5em;
+      border-radius: 12px;
+      color: #fff;
+      font-weight: bold;
+      text-align: center;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+      margin-bottom: 1.5em;
+    }
+
+    .container {
+      background: #fff;
+      max-width: 700px;
+      width: 100%;
+      padding: 2em;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    h2 {
+      color: #333;
+      border-bottom: 3px solid #4e89ff;
+      padding-bottom: 0.3em;
+      margin-top: 1.5em;
+    }
+
+    label {
+      display: block;
+      margin-top: 0.8em;
+      font-weight: 600;
+      color: #333;
+    }
+
+    input[type="number"] {
+      width: 140px;
+      padding: 0.5em;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      margin-top: 0.3em;
+      transition: 0.3s ease;
+    }
+
+    input[type="number"]:focus {
+      border-color: #4e89ff;
+      outline: none;
+      box-shadow: 0 0 6px rgba(78, 137, 255, 0.4);
+    }
+
+    button {
+      margin-top: 1em;
+      margin-right: 0.5em;
+      padding: 0.7em 1.3em;
+      border: none;
+      border-radius: 8px;
+      background: #4e89ff;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s ease;
+    }
+
+    button:hover {
+      background: #3c74e6;
+      transform: scale(1.05);
+    }
+
+    .error {
+      color: #d90429;
+      margin-top: 0.5em;
+      font-size: 0.9em;
+    }
+
+    .result {
+      margin-top: 1em;
+      font-weight: bold;
+      color: #333;
+      background: #eef4ff;
+      padding: 1em;
+      border-left: 5px solid #4e89ff;
+      border-radius: 6px;
+      white-space: pre-line;
+    }
+
+    footer {
+      margin-top: 2em;
+      color: #fff;
+      font-size: 0.9em;
+      opacity: 0.9;
+    }
+
+    .instructions {
+      background: #f9fcff;
+      border-left: 5px solid #4e89ff;
+      padding: 1em;
+      margin-bottom: 1.5em;
+      border-radius: 8px;
+      color: #333;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- ===============================
+       HEADER SECTION
+  ================================== -->
+  <h1>Quadratic Equation Solver & Grade Converter</h1>
+  <div class="student-info">
+    Name: Reuben Kambowa Luneta<br>
+    Student Number: 202402454
+  </div>
+
+  <!-- ===============================
+       MAIN CONTAINER
+  ================================== -->
+  <div class="container">
+    <div class="instructions">
+      <p>
+        This single-page web application performs two key functions:
+      </p>
+      <ol>
+        <li><b>Solves a quadratic equation</b> of the form ax² + bx + c = 0.</li>
+        <li><b>Converts a numerical score</b> (0–100) into a letter grade.</li>
+      </ol>
+      <p>
+        Enter the required values below and click <b>Compute</b>. Use <b>Reset</b> to clear the form.
+      </p>
+    </div>
+
+    <!-- ===============================
+         QUADRATIC SOLVER
+    ================================== -->
+    <section>
+      <h2>Quadratic Solver</h2>
+
+      <label for="a">a:</label>
+      <input type="number" id="a" placeholder="Enter a" />
+
+      <label for="b">b:</label>
+      <input type="number" id="b" placeholder="Enter b" />
+
+      <label for="c">c:</label>
+      <input type="number" id="c" placeholder="Enter c" />
+
+      <div class="error" id="quad-error"></div>
+
+      <button onclick="solveQuadratic()">Compute</button>
+      <button onclick="resetQuadratic()">Reset</button>
+
+      <div class="result" id="quad-result"></div>
+    </section>
+
+    <!-- ===============================
+         GRADING SYSTEM
+    ================================== -->
+    <section>
+      <h2>Grading System</h2>
+
+      <label for="score">Score (0–100):</label>
+      <input type="number" id="score" placeholder="Enter your score" />
+
+      <div class="error" id="grade-error"></div>
+
+      <button onclick="computeGrade()">Compute</button>
+      <button onclick="resetGrade()">Reset</button>
+
+      <div class="result" id="grade-result"></div>
+    </section>
+  </div>
+
+  <!-- ===============================
+       FOOTER
+  ================================== -->
+  <footer>
+    © 2025 Reuben Kambowa Luneta | ICT251 - Web Technologies | ICS Quadratic Grader
+  </footer>
+
+  <!-- ===============================
+       JAVASCRIPT LOGIC
+  ================================== -->
+  <script>
+    /* =======================================================
+       Function: solveQuadratic()
+       Purpose: Compute discriminant and roots of ax² + bx + c = 0
+    ========================================================== */
+    function solveQuadratic() {
+      const a = parseFloat(document.getElementById("a").value);
+      const b = parseFloat(document.getElementById("b").value);
+      const c = parseFloat(document.getElementById("c").value);
+      const errorDiv = document.getElementById("quad-error");
+      const resultDiv = document.getElementById("quad-result");
+
+      // Clear previous messages
+      errorDiv.textContent = "";
+      resultDiv.textContent = "";
+
+      // Validation checks
+      if (isNaN(a) || isNaN(b) || isNaN(c)) {
+        errorDiv.textContent = "⚠️ Please enter valid numeric values for a, b, and c.";
+        return;
+      }
+      if (a === 0) {
+        errorDiv.textContent = "⚠️ Coefficient 'a' must not be zero.";
+        return;
+      }
+
+      // Discriminant and nature of roots
+      const D = b * b - 4 * a * c;
+      let nature = "";
+      let roots = "";
+
+      if (D > 0) {
+        nature = "✅ Two distinct real roots";
+        const root1 = (-b + Math.sqrt(D)) / (2 * a);
+        const root2 = (-b - Math.sqrt(D)) / (2 * a);
+        roots = `Root 1: ${root1.toFixed(3)}\nRoot 2: ${root2.toFixed(3)}`;
+      } else if (D === 0) {
+        nature = "✅ One real repeated root";
+        const root = -b / (2 * a);
+        roots = `Root: ${root.toFixed(3)}`;
+      } else {
+        nature = "✅ Two complex conjugate roots";
+        const realPart = (-b / (2 * a)).toFixed(3);
+        const imagPart = (Math.sqrt(-D) / (2 * a)).toFixed(3);
+        roots = `Root 1: ${realPart} + ${imagPart}i\nRoot 2: ${realPart} - ${imagPart}i`;
+      }
+
+      // Display results
+      resultDiv.textContent = `Discriminant (D): ${D.toFixed(3)}\n${nature}\n${roots}`;
+    }
+
+    /* =======================================================
+       Function: resetQuadratic()
+       Purpose: Clear inputs and outputs in quadratic solver
+    ========================================================== */
+    function resetQuadratic() {
+      document.getElementById("a").value = "";
+      document.getElementById("b").value = "";
+      document.getElementById("c").value = "";
+      document.getElementById("quad-error").textContent = "";
+      document.getElementById("quad-result").textContent = "";
+    }
+
+    /* =======================================================
+       Function: computeGrade()
+       Purpose: Convert numeric score to letter grade
+    ========================================================== */
+    function computeGrade() {
+      const score = parseInt(document.getElementById("score").value);
+      const errorDiv = document.getElementById("grade-error");
+      const resultDiv = document.getElementById("grade-result");
+
+      // Clear previous results
+      errorDiv.textContent = "";
+      resultDiv.textContent = "";
+
+      // Validation
+      if (isNaN(score) || score < 0 || score > 100) {
+        errorDiv.textContent = "⚠️ Please enter a valid score between 0 and 100.";
+        return;
+      }
+
+      // Determine grade
+      let grade = "";
+      if (score >= 85) grade = "A+";
+      else if (score >= 75) grade = "A";
+      else if (score >= 65) grade = "B+";
+      else if (score >= 60) grade = "B";
+      else if (score >= 55) grade = "C+";
+      else if (score >= 50) grade = "C";
+      else grade = "D";
+
+      // Output
+      resultDiv.textContent = `Score: ${score}\nGrade: ${grade}`;
+    }
+
+    /* =======================================================
+       Function: resetGrade()
+       Purpose: Clear inputs and outputs in grade converter
+    ========================================================== */
+    function resetGrade() {
+      document.getElementById("score").value = "";
+      document.getElementById("grade-error").textContent = "";
+      document.getElementById("grade-result").textContent = "";
+    }
+  </script>
+</body>
+</html>
